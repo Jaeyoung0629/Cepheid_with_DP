@@ -1,0 +1,241 @@
+&kap
+use_Type2_opacities = .true. ! set false if cutting out core.
+cubic_interpolation_in_X = .false.
+cubic_interpolation_in_Z = .false.
+/
+
+&eos
+/
+
+&star_job
+
+   save_model_when_terminate = .true.
+   save_model_filename = 'final.mod'
+   !required_termination_code_string = 'Successful test: evolved 100 days past first relax'
+
+   load_saved_model = .true.
+   load_model_filename = 'he_dep.mod'
+
+   read_extra_star_job_inlist(1) = .true.
+   extra_star_job_inlist_name(1) = 'inlist_common'
+
+   !change_initial_v_flag = .true.
+   !new_v_flag = .false.
+
+   change_v_flag = .true.
+   new_v_flag = .false. ! gyre kick turns it on
+
+   change_u_flag = .true.
+   new_u_flag = .false.
+
+   relax_to_this_tau_factor = 1d-3!-1
+   dlogtau_factor = 0.1d0
+   relax_tau_factor = .false.
+
+    ! if restarting from .mod file, need high initial dt for relaxing.
+    set_initial_dt = .true.
+    years_for_initial_dt = -1
+    seconds_for_initial_dt = 1d7!-1
+
+    set_initial_cumulative_energy_error = .true.
+    new_cumulative_energy_error = 0d0
+
+    set_initial_age = .true.
+    initial_age = 0
+
+    set_initial_model_number = .true.
+    initial_model_number = 0
+
+    ! on first pass.
+    !remove_initial_center_by_temperature = 2d6
+    !remove_center_set_zero_v_center = .true.
+
+/ !end of star_job namelist
+
+
+&controls
+
+
+   ! probably not necessary
+   !remove_small_D_limit = 1d-16
+   !remove_mixing_glitches = .false. !.true. ! If true, then okay to remove gaps and singletons.
+   mlt_make_surface_no_mixing = .false.
+
+
+   ! controls for analyzing pulsations
+   x_integer_ctrl(1) = 1000 ! gyre interval to check
+
+   x_logical_ctrl(7) = .true. ! doing pulses
+   x_integer_ctrl(7) = 200 ! 3 ! which period to check (<= 0 means don't check any)
+   x_ctrl(7) = 4.47d0 ! expected period (in days) 
+   x_ctrl(9) = 1d0 !0.5 ! KE_growth_avg_abs_frac_new ! for averaging growth rates across steps.
+   x_ctrl(10) = 0.8 ! min_period_div_target
+
+
+   ! new rsp style meshing, thanks to Bill P.
+   x_logical_ctrl(23) = .false. ! .true. = Remesh for TDC envelope
+   TDC_hydro_use_mass_interp_face_values = .true.
+   TDC_hydro_nz = 600 !150 
+   TDC_hydro_nz_outer = 240 !40 
+   TDC_hydro_T_anchor = 11d3
+   TDC_hydro_dq_1_factor = 2d0
+   remesh_for_TDC_pulsations_log_core_zoning = .false. ! .false means do rsp style core
+
+
+   okay_to_remesh = .true. ! freeze mesh after initial remesh.
+
+   ! control for excising core upon loading .mod file.
+   x_logical_ctrl(25) = .false. ! set true to remove core, or use starjob option above.
+   x_ctrl(14) = 2d6 ! desired core temperature to make cut at 
+
+   x_logical_ctrl(24) = .true. ! if true turn off remesh at the following model number
+   x_ctrl(12) = 50 ! model number to turn off remesh ( only if if okay_to_remesh = .true.)
+
+   ! timestep	
+   x_ctrl(13) = 100! model number to drop timestep
+
+  ! TDC Pulsation timestepping.
+   x_ctrl(17) = 2d3 ! dt before pulse, seconds
+   x_ctrl(18) = 2d3 ! After a pulse begins, limit the timestep to this (in seconds). 
+
+! GYRE set starting velocities, kick!
+! kick when true and not restarting.
+   x_logical_ctrl(5) = .true. ! to turn on gyre kick
+   x_ctrl(11) = 200! kick model at this model number
+
+   x_ctrl(4) = 0d0 ! fraction_1st_overtone (order 2)
+   x_ctrl(5) = 0d0 ! fraction_2nd_overtone (order 3)
+   x_ctrl(6) = 5d0 ! initial vsurf (kms)
+
+
+! turn off burning and mixing, if evolving envelope model
+   !eps_nuc_factor = 0
+   !non_nuc_neu_factor = 0
+   dxdt_nuc_factor = 0
+   mix_factor = 0
+   ! mixing doesn't matter because we freeze mixing anyway.
+   ! this is really just to make the conv_vel look pretty in pgstar
+   ! since visual conv_vel is calculated from D_mix from all sources.
+   ! Not just mlt_vc (the actual convection velocity from TDC).
+   overshoot_scheme(1) = 'none'
+   overshoot_scheme(2) = 'none'
+
+
+   ! turn of wind during Pulsation
+   use_other_wind = .false.
+
+   ! can optionally use QHSE form of dp/dm or dprad/dm form below.
+   use_dPrad_dm_form_of_T_gradient_eqn = .false. ! if false use QHSE form.
+   min_kap_for_dPrad_dm_eqn = 1d-5
+
+! timesteps for saturation
+
+   dt_div_min_dr_div_cs_hard_limit = -1 !100d0! i don't like hard limits ~ EbF
+   min_abs_u_div_cs_for_dt_div_min_dr_div_cs_limit = 0.8d0
+   
+   ! have used these values to do run to saturation, but may not be necessary ~ Bill P.
+   dt_div_min_dr_div_cs_limit = 4d0!5d0!10d0
+   min_q_for_dt_div_min_dr_div_cs_limit = 0d0
+   max_q_for_dt_div_min_dr_div_cs_limit = 1d0
+   min_k_for_dt_div_min_dr_div_cs_limit = 1 
+   min_abs_du_div_cs_for_dt_div_min_dr_div_cs_limit = 0.001d0
+
+   ! artificial viscosity if necessary, v_flag only
+   use_Pvsc_art_visc = .true.
+   Pvsc_cq = 4.0d0
+   Pvsc_zsh = 0.1d0
+
+   ! velocity time centering for v_flag only.
+   steps_before_use_velocity_time_centering = 300 ! no v centering when commented
+   use_P_d_1_div_rho_form_of_work_when_time_centering_velocity = .true.
+   
+   include_P_in_velocity_time_centering = .true. ! set to false for u_flag
+   P_theta_for_velocity_time_centering = 0.5d0
+
+   include_L_in_velocity_time_centering = .true.
+   ! must be > 0.5 to damp thermal modes from burning
+   L_theta_for_velocity_time_centering = 0.5d0 
+
+   set_rho_to_dm_div_dV = .false. ! only applies to v_flag
+   max_logT_for_include_P_and_L_in_velocity_time_centering = 7d0
+
+   convergence_ignore_equL_residuals = .true. ! include T-gradient eqn in newton
+
+   ! OUTER BC for TDC Pulsations
+   use_RSP_L_eqn_outer_BC = .true.
+   RSP2_Lsurf_factor = 0.5d0
+   use_zero_Pgas_outer_BC = .true.
+
+   ! can optionally use these.
+   use_compression_outer_BC = .false.
+   use_momentum_outer_BC = .false.
+
+      ! Convection model
+      MLT_option = 'TDC'
+      include_mlt_corr_to_TDC = .false. ! true K. 1986 model, no mlt limiting
+      TDC_include_eturb_in_energy_equation = .true. 
+      use_rsp_form_of_scale_height = .true.
+      mixing_length_alpha = 1.5d0
+      TDC_alpha_D = 1d0
+      TDC_alpha_R = 0d0
+      TDC_alpha_Pt = 0d0
+      TDC_alpha_M = 0.37d0
+      steps_before_use_TDC = 0
+      mlt_Pturb_factor = 0d0
+      alt_scale_height_flag = .false. ! ignore eggleton 
+      TDC_num_innermost_cells_forced_nonturbulent = 0
+      TDC_use_density_form_for_eddy_viscosity = .false. ! always true for u_flag.
+
+   ! controls for shock capturing, relaxed for pulsations
+   ! main purpose is to force radiative in shock face
+    max_abs_du_div_cs_for_convection = 1d0 !1d-1 !0.03d0
+    max_v_div_cs_for_convection = 1d2
+    max_v_for_convection = 1d4
+
+   x_logical_ctrl(22) = .true. ! flag for in inlist_pulses
+
+   ! output
+   log_directory = 'LOGS_pulsation'!LOGS_Pulsation_few_cycles' , for last cycles.
+   profile_interval = 300000 ! set to 1 to anylized final cycles
+   history_interval = 1
+
+   write_pulse_data_with_profile = .true.
+   pulse_data_format = 'GYRE'
+   add_atmosphere_to_pulse_data = .false.
+   max_model_number = 536000 ! for final output.
+
+!max_num_merge_cells = 2
+max_num_merge_surface_cells = 5 ! necessary for surface
+!min_dq = 1d-8
+!max_center_cell_dq = 1d-1!1d-5!1d-7
+max_surface_cell_dq = 1d-2
+min_surface_cell_dq = 1d-8
+
+
+report_solver_progress = .false.
+report_ierr = .true. ! if true, produce terminal output when have some internal error
+
+
+   use_other_energy = .true.
+   ! Dark photon  shell injection
+   ! x_ctrl(51) = eps_mix          dimensionless kinetic mixing epsilon
+   ! x_ctrl(52) = ne_res           [cm^-3]
+   ! x_ctrl(53) = rhoDP_GeV_cm3    [GeV cm^-3]
+   ! x_ctrl(54) = vDM_cms          [cm s^-1], 3d7 is ~10^-3 c
+   ! x_ctrl(55) = heat_cap         [erg g^-1 s^-1], <=0 means no cap
+   ! x_ctrl(56) = grad_floor       [cm^-1], floor for |d ln ne/dr|
+   ! x_ctrl(57) = LZ_factor        dimensionless, e.g. pi
+
+   x_ctrl(51) =    ! epsilon
+   x_ctrl(52) =       ! ne_res [cm^-3]
+   x_ctrl(53) =         ! rho_DP [GeV cm^-3]
+   x_ctrl(54) = 1d7        ! v_DM [cm/s]
+   x_ctrl(55) = 1d20        ! heat_cap [erg g^-1 s^-1]
+   x_ctrl(56) = 1d-20      ! grad_floor [cm^-1]
+   x_ctrl(57) = 3.141592653589793d0
+
+
+/ ! end of controls namelist
+
+
+/ ! end of pgstar namelist
