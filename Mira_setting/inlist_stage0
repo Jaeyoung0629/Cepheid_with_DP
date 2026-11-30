@@ -1,0 +1,24 @@
+&star_job
+   create_pre_main_sequence_model = .true.
+   load_saved_model = .false.
+   save_model_when_terminate = .true.
+   save_model_filename = 'stage0_tams.mod'
+/
+&eos
+/
+&kap
+/
+&controls
+   initial_mass = 2.70000000d0
+   log_directory = 'LOGS_STAGE0'
+   photo_directory = 'photos_stage0'
+   history_interval = 10
+   profile_interval = 500
+   photo_interval = 500
+   max_years_for_timestep = 1d7
+   max_model_number = 50000
+   xa_central_lower_limit_species(1) = 'h1'
+   xa_central_lower_limit(1) = 1d-4
+/
+&pgstar
+/

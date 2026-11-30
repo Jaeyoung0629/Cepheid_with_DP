@@ -1,0 +1,77 @@
+! R Hya / Mira evolutionary scout common physics.
+! No dark-photon controls and no nonlinear pulsation detector are enabled here.
+
+&star_job
+   show_log_description_at_start = .false.
+   pgstar_flag = .false.
+   warn_run_star_extras = .false.
+
+   history_columns_file = 'history_columns.list'
+   profile_columns_file = 'profile_columns.list'
+
+   ! Grevesse & Sauval (1998) solar mixture used by the R Hya MESA grid.
+   initial_zfracs = 3
+
+   ! A single robust network for the first scout.  The original R Hya grid
+   ! used pp_extras / co_burn / approx21 according to phase.  We keep
+   ! approx21 throughout so the scout can traverse H, He, and AGB burning
+   ! without a network-switching handoff becoming another failure mode.
+   change_initial_net = .true.
+   new_net_name = 'approx21.net'
+
+   ! Leave cache paths empty: the runner sets MESA_CACHES_DIR to node-local
+   ! Condor scratch immediately before MESA starts.
+   eosDT_cache_dir = ''
+   ionization_cache_dir = ''
+   kap_cache_dir = ''
+   rates_cache_dir = ''
+/
+
+&eos
+/
+
+&kap
+   Zbase = 0.014d0
+   kap_file_prefix = 'gs98'
+   kap_CO_prefix = 'gs98_co'
+   kap_lowT_prefix = 'lowT_fa05_gs98'
+   use_Type2_opacities = .true.
+/
+
+&controls
+   initial_z = 0.014d0
+   initial_y = 0.300d0
+
+   MLT_option = 'Henyey'
+   mixing_length_alpha = 1.931d0
+   use_Ledoux_criterion = .false.
+
+   atm_option = 'T_tau'
+   atm_T_tau_relation = 'Eddington'
+   atm_T_tau_opacity = 'fixed'
+
+   ! Working RGB wind + the R Hya grid's AGB mass-loss efficiency.
+   cool_wind_RGB_scheme = 'Reimers'
+   Reimers_scaling_factor = 0.20d0
+   cool_wind_AGB_scheme = 'Blocker'
+   Blocker_scaling_factor = 0.01d0
+   RGB_to_AGB_wind_switch = 1d-4
+   cool_wind_full_on_T = 1d10
+   hot_wind_full_on_T = 1.1d10
+   hot_wind_scheme = ''
+
+   ! Scout-level numerics.  If the 0.1-meV shell is promising, the selected
+   ! TP-AGB phase must later be repeated at finer mesh/timestep settings.
+   energy_eqn_option = 'dedt'
+   varcontrol_target = 1d-4
+   mesh_delta_coeff = 1d0
+   time_delta_coeff = 1d0
+   use_gold_tolerances = .true.
+   use_gold2_tolerances = .true.
+
+   terminal_interval = 50
+   write_header_frequency = 20
+/
+
+&pgstar
+/

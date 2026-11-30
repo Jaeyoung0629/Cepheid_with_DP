@@ -1,0 +1,24 @@
+&star_job
+   create_pre_main_sequence_model = .false.
+   load_saved_model = .true.
+   load_model_filename = 'stage0_tams.mod'
+   save_model_when_terminate = .true.
+   save_model_filename = 'stage1_tacheb.mod'
+/
+&eos
+/
+&kap
+/
+&controls
+   log_directory = 'LOGS_STAGE1'
+   photo_directory = 'photos_stage1'
+   history_interval = 5
+   profile_interval = 250
+   photo_interval = 250
+   max_years_for_timestep = 2d5
+   max_model_number = 150000
+   xa_central_lower_limit_species(1) = 'he4'
+   xa_central_lower_limit(1) = 1d-4
+/
+&pgstar
+/

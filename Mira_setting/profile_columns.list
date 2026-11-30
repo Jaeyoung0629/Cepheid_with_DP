@@ -1,0 +1,25 @@
+! R Hya/Mira scout profile columns.  All names are standard MESA columns.
+zone
+mass
+dm
+q
+logR
+radius
+logT
+logRho
+logP
+x_mass_fraction_H
+y_mass_fraction_He
+z_mass_fraction_metals
+free_e
+opacity
+log_opacity
+gamma1
+grada
+gradT
+gradr
+conv_vel
+conv_vel_div_csound
+conv_L_div_L
+csound
+tau

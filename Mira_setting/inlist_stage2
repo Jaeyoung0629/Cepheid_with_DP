@@ -1,0 +1,33 @@
+&star_job
+   create_pre_main_sequence_model = .false.
+   load_saved_model = .true.
+   load_model_filename = 'stage1_tacheb.mod'
+   save_model_when_terminate = .true.
+   save_model_filename = 'stage2_end_agb.mod'
+   set_initial_model_number = .true.
+   initial_model_number = 0
+/
+&eos
+/
+&kap
+/
+&controls
+   log_directory = 'LOGS_AGB'
+   photo_directory = 'photos_agb'
+
+   ! Dense output because the first goal is profile-level resonance geometry.
+   history_interval = 1
+   profile_interval = 20
+   max_num_profile_models = 2000
+   photo_interval = 100
+
+   ! TP-AGB scout resolution.  Promising pulse phases should later be rerun
+   ! with max_years_for_timestep ~5--10 yr and finer mesh.
+   max_years_for_timestep = 1d4
+   max_model_number = 150000
+
+   envelope_mass_limit = 0.05d0
+   Teff_lower_limit = 1800d0
+/
+&pgstar
+/
